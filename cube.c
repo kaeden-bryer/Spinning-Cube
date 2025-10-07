@@ -12,6 +12,8 @@ char buffer[160 * 44];
 int backgroundASCIICode = ' ';
 int distanceFromCam = 100;
 float K1 = 40;
+int colorIndex = 0;
+int iteration = 0;
 
 float incrementSpeed = 2.0;
 
@@ -54,15 +56,20 @@ void calculateForSurface(float cubeX, float cubeY, float cubeZ, int ch) {
   }
 }
 
+
 int main() {
   printf("\x1b[2J"); // clears screen
+  printf("\x1b[1;0m"); // sets text to white
   while (1) {
+    if (iteration % 20 == 0) {
+      colorIndex = (colorIndex + 1) % 7;
+      printf("\x1b[9%dm", 1 + colorIndex); // changes text color
+    }
     memset(buffer, backgroundASCIICode, width * height);
     memset(zBuffer, 0, width * height * 4);
     
     for (float cubeX = -cubeWidth; cubeX < cubeWidth; cubeX += incrementSpeed) {
-      for (float cubeY = -cubeWidth; cubeY < cubeWidth;
-           cubeY += incrementSpeed) {
+      for (float cubeY = -cubeWidth; cubeY < cubeWidth; cubeY += incrementSpeed) {
         calculateForSurface(cubeX, cubeY, -cubeWidth, '@');
         calculateForSurface(cubeWidth, cubeY, cubeX, '$');
         calculateForSurface(-cubeWidth, cubeY, -cubeX, '~');
@@ -78,8 +85,9 @@ int main() {
 
     A += 0.05;
     B += 0.05;
-    C += 0.01;
+    C += 0.05;
     usleep(30000);
+    iteration++;
   }
   return 0;
 }
