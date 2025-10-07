@@ -56,15 +56,10 @@ void calculateForSurface(float cubeX, float cubeY, float cubeZ, int ch) {
   }
 }
 
-
 int main() {
   printf("\x1b[2J"); // clears screen
   printf("\x1b[1;0m"); // sets text to white
   while (1) {
-    if (iteration % 20 == 0) {
-      colorIndex = (colorIndex + 1) % 7;
-      printf("\x1b[9%dm", 1 + colorIndex); // changes text color
-    }
     memset(buffer, backgroundASCIICode, width * height);
     memset(zBuffer, 0, width * height * 4);
     
@@ -80,7 +75,34 @@ int main() {
     }
     printf("\x1b[H"); // moves cursor to home
     for (int k = 0; k < width * height; k++) {
-      putchar(k % width ? buffer[k] : 10);
+      if (k % width) {
+        switch (buffer[k]) {
+        case '@':
+          printf("\x1b[1;31m");
+          break;
+        case '$':
+          printf("\x1b[1;32m");
+          break;
+        case '~':
+          printf("\x1b[1;33m");
+          break;
+        case '#':
+          printf("\x1b[1;34m");
+          break;
+        case ';':
+          printf("\x1b[1;35m");
+          break;
+        case '+':
+          printf("\x1b[1;0m");
+          break;
+        default:
+          printf("\x1b[1;37m");
+          break;
+        }
+        putchar(buffer[k]);
+      } else {
+        putchar(10);
+      }
     }
 
     A += 0.05;
